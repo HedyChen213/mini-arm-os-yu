@@ -1,7 +1,23 @@
-*~
+# build artifacts
 *.o
+*.a
 *.elf
 *.bin
-*.list
+*.hex
+*.map
+*.d
+*.su
+
+# common build dirs
+build/
+out/
+dist/
+
+# editor / OS
+.vscode/
+.idea/
 *.swp
-*.bak
+.DS_Store
+
+# logs
+*.log
