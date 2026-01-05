@@ -65,8 +65,12 @@ git push -u origin master
 
 ## 3. 在自己的分支開發
 git checkout -b lab/00-helloworld
-# 修改程式...
+### 修改程式...
 git status
 git add <檔案>  or git add .
 git commit -m "Complete 00-HelloWorld"
+
+### 查看commit紀錄
+git log --oneline --decorate --graph --all
+
 git push -u origin lab/00-helloworld
