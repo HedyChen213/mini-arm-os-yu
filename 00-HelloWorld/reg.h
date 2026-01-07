@@ -8,6 +8,9 @@
 #define RCC		((__REG_TYPE) 0x40021000)
 #define RCC_APB2ENR	((__REG) (RCC + 0x18))
 #define RCC_APB1ENR	((__REG) (RCC + 0x1C))
+// 加上RCC_CR / RCC_CFGR 讀 RCC_CFGR 算 PCLK1
+#define RCC_CR      ((__REG) (RCC + 0x00))
+#define RCC_CFGR    ((__REG) (RCC + 0x04))
 
 /* GPIO Memory Map */
 #define GPIOA		((__REG_TYPE) 0x40010800)
@@ -18,6 +21,7 @@
 #define USART2		((__REG_TYPE) 0x40004400)
 #define USART2_SR	((__REG) (USART2 + 0x00))
 #define USART2_DR	((__REG) (USART2 + 0x04))
+#define USART2_BRR	((__REG) (USART2 + 0x08))  // 補上 BRR
 #define USART2_CR1	((__REG) (USART2 + 0x0C))
 
 #endif
