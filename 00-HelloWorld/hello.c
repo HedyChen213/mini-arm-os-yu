@@ -3,6 +3,18 @@
 
 #define USART_FLAG_TXE	((uint16_t) 0x0080)
 
+// 01 test
+static char greet[] = "Hello World!\n";
+
+void print_str(const char *str)
+{
+	while (*str) {
+		while (!(*(USART2_SR) & USART_FLAG_TXE));
+		*(USART2_DR) = (*str & 0xFF);
+		str++;
+	}
+}
+
 // 計算 PCLK1
 #define HSI_VALUE 8000000UL
 #define HSE_VALUE 8000000UL  // 如果板子外部晶振不是 8MHz，改這裡
@@ -87,18 +99,6 @@ uint32_t get_pclk1_hz(void)
     return pclk1;
 }
 
-// 輸出字串
-int puts(const char *str)
-{
-	while (*str) {
-		while (!(*(USART2_SR) & USART_FLAG_TXE));  // 傳送暫存器空
-		// *(USART2_DR) = *str++ & 0xFF;
-		*(USART2_DR) = (uint8_t)*str++;   // 等同
-
-	}
-	return 0;
-}
-
 // int 轉成 string 輸出
 static void puts_u32(uint32_t v)
 {
@@ -123,6 +123,17 @@ static void puts_u32(uint32_t v)
     }
 }
 
+// 輸出字串
+int puts(const char *str)
+{
+	while (*str) {
+		while (!(*(USART2_SR) & USART_FLAG_TXE));  // 傳送暫存器空
+		// *(USART2_DR) = *str++ & 0xFF;
+		*(USART2_DR) = (uint8_t)*str++;   // 等同
+
+	}
+	return 0;
+}
 
 void main(void)
 {	
@@ -145,7 +156,7 @@ void main(void)
 	*USART2_BRR = 0x0045;  // 若 PCLK1=8MHz, 115200
 	// *USART2_BRR = 0x0138;    // 若 PCLK1=36MHz, 115200
 
-	*(USART2_CR1) = (1U<<2) | (1U<<3);  // Enable RX + TX
+	*(USART2_CR1) = (1U<<2) | (1U<<3);  // Enable RX + TX (開UE & RE)
 	*(USART2_CR1) |= (1U<<13);   // UE = 1
 	puts("Hello World!\n");
 
