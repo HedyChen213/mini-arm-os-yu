@@ -39,6 +39,9 @@ extern uint32_t _ebss;
 /* end address for the stack. defined in linker script */
 extern uint32_t _estack;
 
+// 在 hello.c 加一個未初始化 global（會進 .bss）：
+uint32_t g_counter;
+
 void rcc_clock_init(void);
 
 void reset_handler(void)
@@ -141,7 +144,10 @@ void rcc_clock_init(void)
 		*RCC_CFGR |= (uint32_t) RCC_CFGR_SW_HSE;
 
 		/* Wait till HSE is used as system clock source */
-		while ((*RCC_CFGR & (uint32_t) RCC_CFGR_SWS) != (uint32_t) 0x04);
+		// while ((*RCC_CFGR & (uint32_t) RCC_CFGR_SWS) != (uint32_t) 0x04);
+		// 在 reg.h 中新增 RCC_CFGR_SWS_HSE 巨集
+		while ((*RCC_CFGR & (uint32_t) RCC_CFGR_SWS) != RCC_CFGR_SWS_HSE);
+
 	} else {
 		/* If HSE fails to start-up, the application will have wrong clock
 		configuration. User can add here some code to deal with this error */

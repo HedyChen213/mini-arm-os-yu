@@ -16,6 +16,7 @@
 #define RCC_APB1ENR	((__REG) (RCC + 0x1C))
 #define RCC_BDCR	((__REG) (RCC + 0x20))
 #define RCC_CSR		((__REG) (RCC + 0x24))
+#define RCC_CFGR_SWS_HSE (uint32_t) 0x04
 
 /* Flash Memory Map */
 #define FLASH		((__REG_TYPE) 0x40022000)
