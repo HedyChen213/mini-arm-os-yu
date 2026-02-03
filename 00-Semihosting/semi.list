@@ -1,0 +1,115 @@
+
+semi.elf:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+00000000 <isr_vectors>:
+   0:	00 00 00 00 a1 00 00 00                             ........
+
+00000008 <semihost_call>:
+   8:	b480      	push	{r7}
+   a:	b083      	sub	sp, #12
+   c:	af00      	add	r7, sp, #0
+   e:	6078      	str	r0, [r7, #4]
+  10:	6039      	str	r1, [r7, #0]
+  12:	6878      	ldr	r0, [r7, #4]
+  14:	6839      	ldr	r1, [r7, #0]
+  16:	beab      	bkpt	0x00ab
+  18:	4603      	mov	r3, r0
+  1a:	4618      	mov	r0, r3
+  1c:	370c      	adds	r7, #12
+  1e:	46bd      	mov	sp, r7
+  20:	bc80      	pop	{r7}
+  22:	4770      	bx	lr
+
+00000024 <sh_puts>:
+  24:	b580      	push	{r7, lr}
+  26:	b086      	sub	sp, #24
+  28:	af00      	add	r7, sp, #0
+  2a:	6078      	str	r0, [r7, #4]
+  2c:	2301      	movs	r3, #1
+  2e:	60fb      	str	r3, [r7, #12]
+  30:	687b      	ldr	r3, [r7, #4]
+  32:	613b      	str	r3, [r7, #16]
+  34:	6878      	ldr	r0, [r7, #4]
+  36:	f000 f839 	bl	ac <strlen>
+  3a:	4603      	mov	r3, r0
+  3c:	617b      	str	r3, [r7, #20]
+  3e:	f107 030c 	add.w	r3, r7, #12
+  42:	4619      	mov	r1, r3
+  44:	2005      	movs	r0, #5
+  46:	f7ff ffdf 	bl	8 <semihost_call>
+  4a:	bf00      	nop
+  4c:	3718      	adds	r7, #24
+  4e:	46bd      	mov	sp, r7
+  50:	bd80      	pop	{r7, pc}
+
+00000052 <main>:
+  52:	b5b0      	push	{r4, r5, r7, lr}
+  54:	b08c      	sub	sp, #48	; 0x30
+  56:	af00      	add	r7, sp, #0
+  58:	4b0f      	ldr	r3, [pc, #60]	; (98 <main+0x46>)
+  5a:	f107 0420 	add.w	r4, r7, #32
+  5e:	cb0f      	ldmia	r3, {r0, r1, r2, r3}
+  60:	c407      	stmia	r4!, {r0, r1, r2}
+  62:	8023      	strh	r3, [r4, #0]
+  64:	2301      	movs	r3, #1
+  66:	617b      	str	r3, [r7, #20]
+  68:	f107 0320 	add.w	r3, r7, #32
+  6c:	61bb      	str	r3, [r7, #24]
+  6e:	230e      	movs	r3, #14
+  70:	61fb      	str	r3, [r7, #28]
+  72:	f107 0314 	add.w	r3, r7, #20
+  76:	4619      	mov	r1, r3
+  78:	2005      	movs	r0, #5
+  7a:	f7ff ffc5 	bl	8 <semihost_call>
+  7e:	4b07      	ldr	r3, [pc, #28]	; (9c <main+0x4a>)
+  80:	463c      	mov	r4, r7
+  82:	461d      	mov	r5, r3
+  84:	cd0f      	ldmia	r5!, {r0, r1, r2, r3}
+  86:	c40f      	stmia	r4!, {r0, r1, r2, r3}
+  88:	682b      	ldr	r3, [r5, #0]
+  8a:	8023      	strh	r3, [r4, #0]
+  8c:	463b      	mov	r3, r7
+  8e:	4618      	mov	r0, r3
+  90:	f7ff ffc8 	bl	24 <sh_puts>
+  94:	e7fe      	b.n	94 <main+0x42>
+  96:	bf00      	nop
+  98:	00000108 	.word	0x00000108
+  9c:	00000118 	.word	0x00000118
+
+000000a0 <reset_handler>:
+  a0:	b580      	push	{r7, lr}
+  a2:	af00      	add	r7, sp, #0
+  a4:	f7ff ffd5 	bl	52 <main>
+  a8:	bf00      	nop
+  aa:	bd80      	pop	{r7, pc}
+
+000000ac <strlen>:
+  ac:	f020 0103 	bic.w	r1, r0, #3
+  b0:	f010 0003 	ands.w	r0, r0, #3
+  b4:	f1c0 0000 	rsb	r0, r0, #0
+  b8:	f851 3b04 	ldr.w	r3, [r1], #4
+  bc:	f100 0c04 	add.w	ip, r0, #4
+  c0:	ea4f 0ccc 	mov.w	ip, ip, lsl #3
+  c4:	f06f 0200 	mvn.w	r2, #0
+  c8:	bf1c      	itt	ne
+  ca:	fa22 f20c 	lsrne.w	r2, r2, ip
+  ce:	4313      	orrne	r3, r2
+  d0:	f04f 0c01 	mov.w	ip, #1
+  d4:	ea4c 2c0c 	orr.w	ip, ip, ip, lsl #8
+  d8:	ea4c 4c0c 	orr.w	ip, ip, ip, lsl #16
+  dc:	eba3 020c 	sub.w	r2, r3, ip
+  e0:	ea22 0203 	bic.w	r2, r2, r3
+  e4:	ea12 12cc 	ands.w	r2, r2, ip, lsl #7
+  e8:	bf04      	itt	eq
+  ea:	f851 3b04 	ldreq.w	r3, [r1], #4
+  ee:	3004      	addeq	r0, #4
+  f0:	d0f4      	beq.n	dc <strlen+0x30>
+  f2:	f1c2 0100 	rsb	r1, r2, #0
+  f6:	ea02 0201 	and.w	r2, r2, r1
+  fa:	fab2 f282 	clz	r2, r2
+  fe:	f1c2 021f 	rsb	r2, r2, #31
+ 102:	eb00 00d2 	add.w	r0, r0, r2, lsr #3
+ 106:	4770      	bx	lr
