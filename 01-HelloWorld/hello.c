@@ -1,6 +1,5 @@
 #include <stdint.h>
 #include "reg.h"
-
 /* USART TXE Flag
  * This flag is cleared when data is written to USARTx_DR and
  * set when that data is transferred to the TDR
@@ -21,8 +20,9 @@ void print_str(const char *str)
 {
 	while (*str) {
 		while (!(*(USART2_SR) & USART_FLAG_TXE));
-		*(USART2_DR) = (*str & 0xFF);
-		str++;
+		// *(USART2_DR) = (*str & 0xFF);
+		// str++;
+		*(USART2_DR) = (uint8_t)*str++;   // 等同
 	}
 }
 
@@ -38,12 +38,20 @@ void main(void)
 	*(GPIOA_BSRR) = 0x00000000;
 	*(GPIOA_BRR) = 0x00000000;
 
-	*(USART2_CR1) = 0x0000000C;
-	*(USART2_CR2) = 0x00000000;
-	*(USART2_CR3) = 0x00000000;
-	*(USART2_CR1) |= 0x2000;
+	// *(USART2_CR1) = 0x0000000C;
+	// *(USART2_CR2) = 0x00000000;
+	// *(USART2_CR3) = 0x00000000;
+	// *(USART2_CR1) |= 0x2000;
+
+	*(USART2_CR1) = 0;        // 先清
+	*(USART2_CR2) = 0;
+	*(USART2_CR3) = 0;
+
+	*(USART2_BRR) = 0x0457;   // ★先設 BRR
+	*(USART2_CR1) |= 0x0000000C; // TE+RE
+	*(USART2_CR1) |= 0x2000;     // UE
 
 	print_str(greet);
-
+	
 	while (1);
 }

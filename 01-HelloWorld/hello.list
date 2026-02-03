@@ -5,7 +5,7 @@ hello.elf:     file format elf32-littlearm
 Disassembly of section .text:
 
 08000000 <isr_vectors>:
- 8000000:	00 a0 00 20 e5 00 00 08 51 01 00 08 57 01 00 08     ... ....Q...W...
+ 8000000:	00 50 00 20 f9 00 00 08 65 01 00 08 6b 01 00 08     .P. ....e...k...
 
 08000010 <print_str>:
  * under the .text region by the linker script
@@ -19,400 +19,415 @@ void print_str(const char *str)
  8000014:	af00      	add	r7, sp, #0
  8000016:	6078      	str	r0, [r7, #4]
 	while (*str) {
- 8000018:	e00d      	b.n	8000036 <print_str+0x26>
+ 8000018:	e00c      	b.n	8000034 <print_str+0x24>
 		while (!(*(USART2_SR) & USART_FLAG_TXE));
  800001a:	bf00      	nop
- 800001c:	4b0b      	ldr	r3, [pc, #44]	; (800004c <print_str+0x3c>)
+ 800001c:	4b0a      	ldr	r3, [pc, #40]	; (8000048 <print_str+0x38>)
  800001e:	681b      	ldr	r3, [r3, #0]
  8000020:	f003 0380 	and.w	r3, r3, #128	; 0x80
  8000024:	2b00      	cmp	r3, #0
  8000026:	d0f9      	beq.n	800001c <print_str+0xc>
-		*(USART2_DR) = (*str & 0xFF);
+		// *(USART2_DR) = (*str & 0xFF);
+		// str++;
+		*(USART2_DR) = (uint8_t)*str++;   // 等同
  8000028:	687b      	ldr	r3, [r7, #4]
- 800002a:	781a      	ldrb	r2, [r3, #0]
- 800002c:	4b08      	ldr	r3, [pc, #32]	; (8000050 <print_str+0x40>)
- 800002e:	601a      	str	r2, [r3, #0]
-		str++;
- 8000030:	687b      	ldr	r3, [r7, #4]
- 8000032:	3301      	adds	r3, #1
- 8000034:	607b      	str	r3, [r7, #4]
+ 800002a:	1c5a      	adds	r2, r3, #1
+ 800002c:	607a      	str	r2, [r7, #4]
+ 800002e:	781a      	ldrb	r2, [r3, #0]
+ 8000030:	4b06      	ldr	r3, [pc, #24]	; (800004c <print_str+0x3c>)
+ 8000032:	601a      	str	r2, [r3, #0]
 	while (*str) {
- 8000036:	687b      	ldr	r3, [r7, #4]
- 8000038:	781b      	ldrb	r3, [r3, #0]
- 800003a:	2b00      	cmp	r3, #0
- 800003c:	d1ed      	bne.n	800001a <print_str+0xa>
+ 8000034:	687b      	ldr	r3, [r7, #4]
+ 8000036:	781b      	ldrb	r3, [r3, #0]
+ 8000038:	2b00      	cmp	r3, #0
+ 800003a:	d1ee      	bne.n	800001a <print_str+0xa>
 	}
 }
+ 800003c:	bf00      	nop
  800003e:	bf00      	nop
- 8000040:	bf00      	nop
- 8000042:	370c      	adds	r7, #12
- 8000044:	46bd      	mov	sp, r7
- 8000046:	bc80      	pop	{r7}
- 8000048:	4770      	bx	lr
- 800004a:	bf00      	nop
- 800004c:	40004400 	.word	0x40004400
- 8000050:	40004404 	.word	0x40004404
+ 8000040:	370c      	adds	r7, #12
+ 8000042:	46bd      	mov	sp, r7
+ 8000044:	bc80      	pop	{r7}
+ 8000046:	4770      	bx	lr
+ 8000048:	40004400 	.word	0x40004400
+ 800004c:	40004404 	.word	0x40004404
 
-08000054 <main>:
+08000050 <main>:
 
 void main(void)
 {
- 8000054:	b580      	push	{r7, lr}
- 8000056:	af00      	add	r7, sp, #0
+ 8000050:	b580      	push	{r7, lr}
+ 8000052:	af00      	add	r7, sp, #0
 	*(RCC_APB2ENR) |= (uint32_t) (0x00000001 | 0x00000004);
- 8000058:	4b17      	ldr	r3, [pc, #92]	; (80000b8 <main+0x64>)
- 800005a:	681b      	ldr	r3, [r3, #0]
- 800005c:	4a16      	ldr	r2, [pc, #88]	; (80000b8 <main+0x64>)
- 800005e:	f043 0305 	orr.w	r3, r3, #5
- 8000062:	6013      	str	r3, [r2, #0]
+ 8000054:	4b1c      	ldr	r3, [pc, #112]	; (80000c8 <main+0x78>)
+ 8000056:	681b      	ldr	r3, [r3, #0]
+ 8000058:	4a1b      	ldr	r2, [pc, #108]	; (80000c8 <main+0x78>)
+ 800005a:	f043 0305 	orr.w	r3, r3, #5
+ 800005e:	6013      	str	r3, [r2, #0]
 	*(RCC_APB1ENR) |= (uint32_t) (0x00020000);
- 8000064:	4b15      	ldr	r3, [pc, #84]	; (80000bc <main+0x68>)
- 8000066:	681b      	ldr	r3, [r3, #0]
- 8000068:	4a14      	ldr	r2, [pc, #80]	; (80000bc <main+0x68>)
- 800006a:	f443 3300 	orr.w	r3, r3, #131072	; 0x20000
- 800006e:	6013      	str	r3, [r2, #0]
+ 8000060:	4b1a      	ldr	r3, [pc, #104]	; (80000cc <main+0x7c>)
+ 8000062:	681b      	ldr	r3, [r3, #0]
+ 8000064:	4a19      	ldr	r2, [pc, #100]	; (80000cc <main+0x7c>)
+ 8000066:	f443 3300 	orr.w	r3, r3, #131072	; 0x20000
+ 800006a:	6013      	str	r3, [r2, #0]
 
 	/* USART2 Configuration, Rx->PA3, Tx->PA2 */
 	*(GPIOA_CRL) = 0x00004B00;
- 8000070:	4b13      	ldr	r3, [pc, #76]	; (80000c0 <main+0x6c>)
- 8000072:	f44f 4296 	mov.w	r2, #19200	; 0x4b00
- 8000076:	601a      	str	r2, [r3, #0]
+ 800006c:	4b18      	ldr	r3, [pc, #96]	; (80000d0 <main+0x80>)
+ 800006e:	f44f 4296 	mov.w	r2, #19200	; 0x4b00
+ 8000072:	601a      	str	r2, [r3, #0]
 	*(GPIOA_CRH) = 0x44444444;
- 8000078:	4b12      	ldr	r3, [pc, #72]	; (80000c4 <main+0x70>)
- 800007a:	f04f 3244 	mov.w	r2, #1145324612	; 0x44444444
- 800007e:	601a      	str	r2, [r3, #0]
+ 8000074:	4b17      	ldr	r3, [pc, #92]	; (80000d4 <main+0x84>)
+ 8000076:	f04f 3244 	mov.w	r2, #1145324612	; 0x44444444
+ 800007a:	601a      	str	r2, [r3, #0]
 	*(GPIOA_ODR) = 0x00000000;
- 8000080:	4b11      	ldr	r3, [pc, #68]	; (80000c8 <main+0x74>)
- 8000082:	2200      	movs	r2, #0
- 8000084:	601a      	str	r2, [r3, #0]
+ 800007c:	4b16      	ldr	r3, [pc, #88]	; (80000d8 <main+0x88>)
+ 800007e:	2200      	movs	r2, #0
+ 8000080:	601a      	str	r2, [r3, #0]
 	*(GPIOA_BSRR) = 0x00000000;
- 8000086:	4b11      	ldr	r3, [pc, #68]	; (80000cc <main+0x78>)
- 8000088:	2200      	movs	r2, #0
- 800008a:	601a      	str	r2, [r3, #0]
+ 8000082:	4b16      	ldr	r3, [pc, #88]	; (80000dc <main+0x8c>)
+ 8000084:	2200      	movs	r2, #0
+ 8000086:	601a      	str	r2, [r3, #0]
 	*(GPIOA_BRR) = 0x00000000;
- 800008c:	4b10      	ldr	r3, [pc, #64]	; (80000d0 <main+0x7c>)
- 800008e:	2200      	movs	r2, #0
- 8000090:	601a      	str	r2, [r3, #0]
+ 8000088:	4b15      	ldr	r3, [pc, #84]	; (80000e0 <main+0x90>)
+ 800008a:	2200      	movs	r2, #0
+ 800008c:	601a      	str	r2, [r3, #0]
+	// *(USART2_CR1) = 0x0000000C;
+	// *(USART2_CR2) = 0x00000000;
+	// *(USART2_CR3) = 0x00000000;
+	// *(USART2_CR1) |= 0x2000;
 
-	*(USART2_CR1) = 0x0000000C;
- 8000092:	4b10      	ldr	r3, [pc, #64]	; (80000d4 <main+0x80>)
- 8000094:	220c      	movs	r2, #12
- 8000096:	601a      	str	r2, [r3, #0]
-	*(USART2_CR2) = 0x00000000;
- 8000098:	4b0f      	ldr	r3, [pc, #60]	; (80000d8 <main+0x84>)
- 800009a:	2200      	movs	r2, #0
- 800009c:	601a      	str	r2, [r3, #0]
-	*(USART2_CR3) = 0x00000000;
- 800009e:	4b0f      	ldr	r3, [pc, #60]	; (80000dc <main+0x88>)
- 80000a0:	2200      	movs	r2, #0
- 80000a2:	601a      	str	r2, [r3, #0]
-	*(USART2_CR1) |= 0x2000;
- 80000a4:	4b0b      	ldr	r3, [pc, #44]	; (80000d4 <main+0x80>)
- 80000a6:	681b      	ldr	r3, [r3, #0]
- 80000a8:	4a0a      	ldr	r2, [pc, #40]	; (80000d4 <main+0x80>)
- 80000aa:	f443 5300 	orr.w	r3, r3, #8192	; 0x2000
- 80000ae:	6013      	str	r3, [r2, #0]
+	*(USART2_CR1) = 0;        // 先清
+ 800008e:	4b15      	ldr	r3, [pc, #84]	; (80000e4 <main+0x94>)
+ 8000090:	2200      	movs	r2, #0
+ 8000092:	601a      	str	r2, [r3, #0]
+	*(USART2_CR2) = 0;
+ 8000094:	4b14      	ldr	r3, [pc, #80]	; (80000e8 <main+0x98>)
+ 8000096:	2200      	movs	r2, #0
+ 8000098:	601a      	str	r2, [r3, #0]
+	*(USART2_CR3) = 0;
+ 800009a:	4b14      	ldr	r3, [pc, #80]	; (80000ec <main+0x9c>)
+ 800009c:	2200      	movs	r2, #0
+ 800009e:	601a      	str	r2, [r3, #0]
+
+	*(USART2_BRR) = 0x0457;   // ★先設 BRR
+ 80000a0:	4b13      	ldr	r3, [pc, #76]	; (80000f0 <main+0xa0>)
+ 80000a2:	f240 4257 	movw	r2, #1111	; 0x457
+ 80000a6:	601a      	str	r2, [r3, #0]
+	*(USART2_CR1) |= 0x0000000C; // TE+RE
+ 80000a8:	4b0e      	ldr	r3, [pc, #56]	; (80000e4 <main+0x94>)
+ 80000aa:	681b      	ldr	r3, [r3, #0]
+ 80000ac:	4a0d      	ldr	r2, [pc, #52]	; (80000e4 <main+0x94>)
+ 80000ae:	f043 030c 	orr.w	r3, r3, #12
+ 80000b2:	6013      	str	r3, [r2, #0]
+	*(USART2_CR1) |= 0x2000;     // UE
+ 80000b4:	4b0b      	ldr	r3, [pc, #44]	; (80000e4 <main+0x94>)
+ 80000b6:	681b      	ldr	r3, [r3, #0]
+ 80000b8:	4a0a      	ldr	r2, [pc, #40]	; (80000e4 <main+0x94>)
+ 80000ba:	f443 5300 	orr.w	r3, r3, #8192	; 0x2000
+ 80000be:	6013      	str	r3, [r2, #0]
 
 	print_str(greet);
- 80000b0:	480b      	ldr	r0, [pc, #44]	; (80000e0 <main+0x8c>)
- 80000b2:	f7ff ffad 	bl	8000010 <print_str>
-
+ 80000c0:	480c      	ldr	r0, [pc, #48]	; (80000f4 <main+0xa4>)
+ 80000c2:	f7ff ffa5 	bl	8000010 <print_str>
+	
 	while (1);
- 80000b6:	e7fe      	b.n	80000b6 <main+0x62>
- 80000b8:	40021018 	.word	0x40021018
- 80000bc:	4002101c 	.word	0x4002101c
- 80000c0:	40010800 	.word	0x40010800
- 80000c4:	40010804 	.word	0x40010804
- 80000c8:	4001080c 	.word	0x4001080c
- 80000cc:	40010810 	.word	0x40010810
- 80000d0:	40010814 	.word	0x40010814
- 80000d4:	4000440c 	.word	0x4000440c
- 80000d8:	40004410 	.word	0x40004410
- 80000dc:	40004414 	.word	0x40004414
- 80000e0:	20000000 	.word	0x20000000
+ 80000c6:	e7fe      	b.n	80000c6 <main+0x76>
+ 80000c8:	40021018 	.word	0x40021018
+ 80000cc:	4002101c 	.word	0x4002101c
+ 80000d0:	40010800 	.word	0x40010800
+ 80000d4:	40010804 	.word	0x40010804
+ 80000d8:	4001080c 	.word	0x4001080c
+ 80000dc:	40010810 	.word	0x40010810
+ 80000e0:	40010814 	.word	0x40010814
+ 80000e4:	4000440c 	.word	0x4000440c
+ 80000e8:	40004410 	.word	0x40004410
+ 80000ec:	40004414 	.word	0x40004414
+ 80000f0:	40004408 	.word	0x40004408
+ 80000f4:	20000000 	.word	0x20000000
 
-080000e4 <reset_handler>:
+080000f8 <reset_handler>:
 uint32_t g_counter;
 
 void rcc_clock_init(void);
 
 void reset_handler(void)
 {
- 80000e4:	b580      	push	{r7, lr}
- 80000e6:	b086      	sub	sp, #24
- 80000e8:	af00      	add	r7, sp, #0
+ 80000f8:	b580      	push	{r7, lr}
+ 80000fa:	b086      	sub	sp, #24
+ 80000fc:	af00      	add	r7, sp, #0
 	/* Copy the data segment initializers from flash to SRAM */
 	uint32_t *idata_begin = &_sidata;
- 80000ea:	4b14      	ldr	r3, [pc, #80]	; (800013c <reset_handler+0x58>)
- 80000ec:	617b      	str	r3, [r7, #20]
+ 80000fe:	4b14      	ldr	r3, [pc, #80]	; (8000150 <reset_handler+0x58>)
+ 8000100:	617b      	str	r3, [r7, #20]
 	uint32_t *data_begin = &_sdata;
- 80000ee:	4b14      	ldr	r3, [pc, #80]	; (8000140 <reset_handler+0x5c>)
- 80000f0:	613b      	str	r3, [r7, #16]
+ 8000102:	4b14      	ldr	r3, [pc, #80]	; (8000154 <reset_handler+0x5c>)
+ 8000104:	613b      	str	r3, [r7, #16]
 	uint32_t *data_end = &_edata;
- 80000f2:	4b14      	ldr	r3, [pc, #80]	; (8000144 <reset_handler+0x60>)
- 80000f4:	60bb      	str	r3, [r7, #8]
+ 8000106:	4b14      	ldr	r3, [pc, #80]	; (8000158 <reset_handler+0x60>)
+ 8000108:	60bb      	str	r3, [r7, #8]
 	while (data_begin < data_end) *data_begin++ = *idata_begin++;
- 80000f6:	e007      	b.n	8000108 <reset_handler+0x24>
- 80000f8:	697a      	ldr	r2, [r7, #20]
- 80000fa:	1d13      	adds	r3, r2, #4
- 80000fc:	617b      	str	r3, [r7, #20]
- 80000fe:	693b      	ldr	r3, [r7, #16]
- 8000100:	1d19      	adds	r1, r3, #4
- 8000102:	6139      	str	r1, [r7, #16]
- 8000104:	6812      	ldr	r2, [r2, #0]
- 8000106:	601a      	str	r2, [r3, #0]
- 8000108:	693a      	ldr	r2, [r7, #16]
- 800010a:	68bb      	ldr	r3, [r7, #8]
- 800010c:	429a      	cmp	r2, r3
- 800010e:	d3f3      	bcc.n	80000f8 <reset_handler+0x14>
+ 800010a:	e007      	b.n	800011c <reset_handler+0x24>
+ 800010c:	697a      	ldr	r2, [r7, #20]
+ 800010e:	1d13      	adds	r3, r2, #4
+ 8000110:	617b      	str	r3, [r7, #20]
+ 8000112:	693b      	ldr	r3, [r7, #16]
+ 8000114:	1d19      	adds	r1, r3, #4
+ 8000116:	6139      	str	r1, [r7, #16]
+ 8000118:	6812      	ldr	r2, [r2, #0]
+ 800011a:	601a      	str	r2, [r3, #0]
+ 800011c:	693a      	ldr	r2, [r7, #16]
+ 800011e:	68bb      	ldr	r3, [r7, #8]
+ 8000120:	429a      	cmp	r2, r3
+ 8000122:	d3f3      	bcc.n	800010c <reset_handler+0x14>
 
 	/* Zero fill the bss segment. */
 	uint32_t *bss_begin = &_sbss;
- 8000110:	4b0d      	ldr	r3, [pc, #52]	; (8000148 <reset_handler+0x64>)
- 8000112:	60fb      	str	r3, [r7, #12]
+ 8000124:	4b0d      	ldr	r3, [pc, #52]	; (800015c <reset_handler+0x64>)
+ 8000126:	60fb      	str	r3, [r7, #12]
 	uint32_t *bss_end = &_ebss;
- 8000114:	4b0d      	ldr	r3, [pc, #52]	; (800014c <reset_handler+0x68>)
- 8000116:	607b      	str	r3, [r7, #4]
+ 8000128:	4b0d      	ldr	r3, [pc, #52]	; (8000160 <reset_handler+0x68>)
+ 800012a:	607b      	str	r3, [r7, #4]
 	while (bss_begin < bss_end) *bss_begin++ = 0;
- 8000118:	e004      	b.n	8000124 <reset_handler+0x40>
- 800011a:	68fb      	ldr	r3, [r7, #12]
- 800011c:	1d1a      	adds	r2, r3, #4
- 800011e:	60fa      	str	r2, [r7, #12]
- 8000120:	2200      	movs	r2, #0
- 8000122:	601a      	str	r2, [r3, #0]
- 8000124:	68fa      	ldr	r2, [r7, #12]
- 8000126:	687b      	ldr	r3, [r7, #4]
- 8000128:	429a      	cmp	r2, r3
- 800012a:	d3f6      	bcc.n	800011a <reset_handler+0x36>
+ 800012c:	e004      	b.n	8000138 <reset_handler+0x40>
+ 800012e:	68fb      	ldr	r3, [r7, #12]
+ 8000130:	1d1a      	adds	r2, r3, #4
+ 8000132:	60fa      	str	r2, [r7, #12]
+ 8000134:	2200      	movs	r2, #0
+ 8000136:	601a      	str	r2, [r3, #0]
+ 8000138:	68fa      	ldr	r2, [r7, #12]
+ 800013a:	687b      	ldr	r3, [r7, #4]
+ 800013c:	429a      	cmp	r2, r3
+ 800013e:	d3f6      	bcc.n	800012e <reset_handler+0x36>
 
 	/* Clock system intitialization */
 	rcc_clock_init();
- 800012c:	f000 f816 	bl	800015c <rcc_clock_init>
+ 8000140:	f000 f816 	bl	8000170 <rcc_clock_init>
 
 	main();
- 8000130:	f7ff ff90 	bl	8000054 <main>
+ 8000144:	f7ff ff84 	bl	8000050 <main>
 }
- 8000134:	bf00      	nop
- 8000136:	3718      	adds	r7, #24
- 8000138:	46bd      	mov	sp, r7
- 800013a:	bd80      	pop	{r7, pc}
- 800013c:	08000274 	.word	0x08000274
- 8000140:	20000000 	.word	0x20000000
- 8000144:	2000000e 	.word	0x2000000e
- 8000148:	20000010 	.word	0x20000010
- 800014c:	20000014 	.word	0x20000014
+ 8000148:	bf00      	nop
+ 800014a:	3718      	adds	r7, #24
+ 800014c:	46bd      	mov	sp, r7
+ 800014e:	bd80      	pop	{r7, pc}
+ 8000150:	08000288 	.word	0x08000288
+ 8000154:	20000000 	.word	0x20000000
+ 8000158:	2000000e 	.word	0x2000000e
+ 800015c:	20000010 	.word	0x20000010
+ 8000160:	20000014 	.word	0x20000014
 
-08000150 <nmi_handler>:
+08000164 <nmi_handler>:
 
 void nmi_handler(void)
 {
- 8000150:	b480      	push	{r7}
- 8000152:	af00      	add	r7, sp, #0
+ 8000164:	b480      	push	{r7}
+ 8000166:	af00      	add	r7, sp, #0
 	while (1);
- 8000154:	e7fe      	b.n	8000154 <nmi_handler+0x4>
+ 8000168:	e7fe      	b.n	8000168 <nmi_handler+0x4>
 
-08000156 <hardfault_handler>:
+0800016a <hardfault_handler>:
 }
 
 void hardfault_handler(void)
 {
- 8000156:	b480      	push	{r7}
- 8000158:	af00      	add	r7, sp, #0
+ 800016a:	b480      	push	{r7}
+ 800016c:	af00      	add	r7, sp, #0
 	while (1);
- 800015a:	e7fe      	b.n	800015a <hardfault_handler+0x4>
+ 800016e:	e7fe      	b.n	800016e <hardfault_handler+0x4>
 
-0800015c <rcc_clock_init>:
+08000170 <rcc_clock_init>:
 	(uint32_t *) nmi_handler,	/* NMI handler */
 	(uint32_t *) hardfault_handler	/* hard fault handler */
 };
 
 void rcc_clock_init(void)
 {
- 800015c:	b480      	push	{r7}
- 800015e:	b083      	sub	sp, #12
- 8000160:	af00      	add	r7, sp, #0
+ 8000170:	b480      	push	{r7}
+ 8000172:	b083      	sub	sp, #12
+ 8000174:	af00      	add	r7, sp, #0
 	/* Reset the RCC clock configuration to the default reset state(for debug purpose) */
 	/* Set HSION bit */
 	*RCC_CR |= (uint32_t) 0x00000001;
- 8000162:	4b3f      	ldr	r3, [pc, #252]	; (8000260 <rcc_clock_init+0x104>)
- 8000164:	681b      	ldr	r3, [r3, #0]
- 8000166:	4a3e      	ldr	r2, [pc, #248]	; (8000260 <rcc_clock_init+0x104>)
- 8000168:	f043 0301 	orr.w	r3, r3, #1
- 800016c:	6013      	str	r3, [r2, #0]
+ 8000176:	4b3f      	ldr	r3, [pc, #252]	; (8000274 <rcc_clock_init+0x104>)
+ 8000178:	681b      	ldr	r3, [r3, #0]
+ 800017a:	4a3e      	ldr	r2, [pc, #248]	; (8000274 <rcc_clock_init+0x104>)
+ 800017c:	f043 0301 	orr.w	r3, r3, #1
+ 8000180:	6013      	str	r3, [r2, #0]
 
 	/* Reset SW, HPRE, PPRE1, PPRE2, ADCPRE and MCO bits */
 	*RCC_CFGR &= (uint32_t) 0xF8FF0000;
- 800016e:	4b3d      	ldr	r3, [pc, #244]	; (8000264 <rcc_clock_init+0x108>)
- 8000170:	681a      	ldr	r2, [r3, #0]
- 8000172:	493c      	ldr	r1, [pc, #240]	; (8000264 <rcc_clock_init+0x108>)
- 8000174:	4b3c      	ldr	r3, [pc, #240]	; (8000268 <rcc_clock_init+0x10c>)
- 8000176:	4013      	ands	r3, r2
- 8000178:	600b      	str	r3, [r1, #0]
+ 8000182:	4b3d      	ldr	r3, [pc, #244]	; (8000278 <rcc_clock_init+0x108>)
+ 8000184:	681a      	ldr	r2, [r3, #0]
+ 8000186:	493c      	ldr	r1, [pc, #240]	; (8000278 <rcc_clock_init+0x108>)
+ 8000188:	4b3c      	ldr	r3, [pc, #240]	; (800027c <rcc_clock_init+0x10c>)
+ 800018a:	4013      	ands	r3, r2
+ 800018c:	600b      	str	r3, [r1, #0]
 
 	/* Reset HSEON, CSSON and PLLON bits */
 	*RCC_CR &= (uint32_t) 0xFEF6FFFF;
- 800017a:	4b39      	ldr	r3, [pc, #228]	; (8000260 <rcc_clock_init+0x104>)
- 800017c:	681b      	ldr	r3, [r3, #0]
- 800017e:	4a38      	ldr	r2, [pc, #224]	; (8000260 <rcc_clock_init+0x104>)
- 8000180:	f023 7384 	bic.w	r3, r3, #17301504	; 0x1080000
- 8000184:	f423 3380 	bic.w	r3, r3, #65536	; 0x10000
- 8000188:	6013      	str	r3, [r2, #0]
+ 800018e:	4b39      	ldr	r3, [pc, #228]	; (8000274 <rcc_clock_init+0x104>)
+ 8000190:	681b      	ldr	r3, [r3, #0]
+ 8000192:	4a38      	ldr	r2, [pc, #224]	; (8000274 <rcc_clock_init+0x104>)
+ 8000194:	f023 7384 	bic.w	r3, r3, #17301504	; 0x1080000
+ 8000198:	f423 3380 	bic.w	r3, r3, #65536	; 0x10000
+ 800019c:	6013      	str	r3, [r2, #0]
 
 	/* Reset HSEBYP bit */
 	*RCC_CR &= (uint32_t) 0xFFFBFFFF;
- 800018a:	4b35      	ldr	r3, [pc, #212]	; (8000260 <rcc_clock_init+0x104>)
- 800018c:	681b      	ldr	r3, [r3, #0]
- 800018e:	4a34      	ldr	r2, [pc, #208]	; (8000260 <rcc_clock_init+0x104>)
- 8000190:	f423 2380 	bic.w	r3, r3, #262144	; 0x40000
- 8000194:	6013      	str	r3, [r2, #0]
+ 800019e:	4b35      	ldr	r3, [pc, #212]	; (8000274 <rcc_clock_init+0x104>)
+ 80001a0:	681b      	ldr	r3, [r3, #0]
+ 80001a2:	4a34      	ldr	r2, [pc, #208]	; (8000274 <rcc_clock_init+0x104>)
+ 80001a4:	f423 2380 	bic.w	r3, r3, #262144	; 0x40000
+ 80001a8:	6013      	str	r3, [r2, #0]
 
 	/* Reset PLLSRC, PLLXTPRE, PLLMUL and USBPRE/OTGFSPRE bits */
 	*RCC_CFGR &= (uint32_t) 0xFF80FFFF;
- 8000196:	4b33      	ldr	r3, [pc, #204]	; (8000264 <rcc_clock_init+0x108>)
- 8000198:	681b      	ldr	r3, [r3, #0]
- 800019a:	4a32      	ldr	r2, [pc, #200]	; (8000264 <rcc_clock_init+0x108>)
- 800019c:	f423 03fe 	bic.w	r3, r3, #8323072	; 0x7f0000
- 80001a0:	6013      	str	r3, [r2, #0]
+ 80001aa:	4b33      	ldr	r3, [pc, #204]	; (8000278 <rcc_clock_init+0x108>)
+ 80001ac:	681b      	ldr	r3, [r3, #0]
+ 80001ae:	4a32      	ldr	r2, [pc, #200]	; (8000278 <rcc_clock_init+0x108>)
+ 80001b0:	f423 03fe 	bic.w	r3, r3, #8323072	; 0x7f0000
+ 80001b4:	6013      	str	r3, [r2, #0]
 
 	/* Disable all interrupts and clear pending bits  */
 	*RCC_CIR = 0x009F0000;
- 80001a2:	4b32      	ldr	r3, [pc, #200]	; (800026c <rcc_clock_init+0x110>)
- 80001a4:	f44f 021f 	mov.w	r2, #10420224	; 0x9f0000
- 80001a8:	601a      	str	r2, [r3, #0]
+ 80001b6:	4b32      	ldr	r3, [pc, #200]	; (8000280 <rcc_clock_init+0x110>)
+ 80001b8:	f44f 021f 	mov.w	r2, #10420224	; 0x9f0000
+ 80001bc:	601a      	str	r2, [r3, #0]
 
 	/* Configure the System clock frequency, HCLK, PCLK2 and PCLK1 prescalers */
 	/* Configure the Flash Latency cycles and enable prefetch buffer */
 	volatile uint32_t StartUpCounter = 0, HSEStatus = 0;
- 80001aa:	2300      	movs	r3, #0
- 80001ac:	607b      	str	r3, [r7, #4]
- 80001ae:	2300      	movs	r3, #0
- 80001b0:	603b      	str	r3, [r7, #0]
+ 80001be:	2300      	movs	r3, #0
+ 80001c0:	607b      	str	r3, [r7, #4]
+ 80001c2:	2300      	movs	r3, #0
+ 80001c4:	603b      	str	r3, [r7, #0]
 
 	/* SYSCLK, HCLK, PCLK2 and PCLK1 configuration ---------------------------*/
 	/* Enable HSE */
 	*RCC_CR |= (uint32_t) RCC_CR_HSEON;
- 80001b2:	4b2b      	ldr	r3, [pc, #172]	; (8000260 <rcc_clock_init+0x104>)
- 80001b4:	681b      	ldr	r3, [r3, #0]
- 80001b6:	4a2a      	ldr	r2, [pc, #168]	; (8000260 <rcc_clock_init+0x104>)
- 80001b8:	f443 3380 	orr.w	r3, r3, #65536	; 0x10000
- 80001bc:	6013      	str	r3, [r2, #0]
+ 80001c6:	4b2b      	ldr	r3, [pc, #172]	; (8000274 <rcc_clock_init+0x104>)
+ 80001c8:	681b      	ldr	r3, [r3, #0]
+ 80001ca:	4a2a      	ldr	r2, [pc, #168]	; (8000274 <rcc_clock_init+0x104>)
+ 80001cc:	f443 3380 	orr.w	r3, r3, #65536	; 0x10000
+ 80001d0:	6013      	str	r3, [r2, #0]
 
 	/* Wait till HSE is ready and if Time out is reached exit */
 	do {
 		HSEStatus = *RCC_CR & RCC_CR_HSERDY;
- 80001be:	4b28      	ldr	r3, [pc, #160]	; (8000260 <rcc_clock_init+0x104>)
- 80001c0:	681b      	ldr	r3, [r3, #0]
- 80001c2:	f403 3300 	and.w	r3, r3, #131072	; 0x20000
- 80001c6:	603b      	str	r3, [r7, #0]
+ 80001d2:	4b28      	ldr	r3, [pc, #160]	; (8000274 <rcc_clock_init+0x104>)
+ 80001d4:	681b      	ldr	r3, [r3, #0]
+ 80001d6:	f403 3300 	and.w	r3, r3, #131072	; 0x20000
+ 80001da:	603b      	str	r3, [r7, #0]
 		StartUpCounter++;
- 80001c8:	687b      	ldr	r3, [r7, #4]
- 80001ca:	3301      	adds	r3, #1
- 80001cc:	607b      	str	r3, [r7, #4]
+ 80001dc:	687b      	ldr	r3, [r7, #4]
+ 80001de:	3301      	adds	r3, #1
+ 80001e0:	607b      	str	r3, [r7, #4]
 	} while ((HSEStatus == 0) && (StartUpCounter != HSE_STARTUP_TIMEOUT));
- 80001ce:	683b      	ldr	r3, [r7, #0]
- 80001d0:	2b00      	cmp	r3, #0
- 80001d2:	d103      	bne.n	80001dc <rcc_clock_init+0x80>
- 80001d4:	687b      	ldr	r3, [r7, #4]
- 80001d6:	f5b3 6fa0 	cmp.w	r3, #1280	; 0x500
- 80001da:	d1f0      	bne.n	80001be <rcc_clock_init+0x62>
+ 80001e2:	683b      	ldr	r3, [r7, #0]
+ 80001e4:	2b00      	cmp	r3, #0
+ 80001e6:	d103      	bne.n	80001f0 <rcc_clock_init+0x80>
+ 80001e8:	687b      	ldr	r3, [r7, #4]
+ 80001ea:	f5b3 6fa0 	cmp.w	r3, #1280	; 0x500
+ 80001ee:	d1f0      	bne.n	80001d2 <rcc_clock_init+0x62>
 
 	if ((*RCC_CR & RCC_CR_HSERDY) != 0)
- 80001dc:	4b20      	ldr	r3, [pc, #128]	; (8000260 <rcc_clock_init+0x104>)
- 80001de:	681b      	ldr	r3, [r3, #0]
- 80001e0:	f403 3300 	and.w	r3, r3, #131072	; 0x20000
- 80001e4:	2b00      	cmp	r3, #0
- 80001e6:	d002      	beq.n	80001ee <rcc_clock_init+0x92>
+ 80001f0:	4b20      	ldr	r3, [pc, #128]	; (8000274 <rcc_clock_init+0x104>)
+ 80001f2:	681b      	ldr	r3, [r3, #0]
+ 80001f4:	f403 3300 	and.w	r3, r3, #131072	; 0x20000
+ 80001f8:	2b00      	cmp	r3, #0
+ 80001fa:	d002      	beq.n	8000202 <rcc_clock_init+0x92>
 		HSEStatus = (uint32_t) 0x01;
- 80001e8:	2301      	movs	r3, #1
- 80001ea:	603b      	str	r3, [r7, #0]
- 80001ec:	e001      	b.n	80001f2 <rcc_clock_init+0x96>
+ 80001fc:	2301      	movs	r3, #1
+ 80001fe:	603b      	str	r3, [r7, #0]
+ 8000200:	e001      	b.n	8000206 <rcc_clock_init+0x96>
 	else
 		HSEStatus = (uint32_t) 0x00;
- 80001ee:	2300      	movs	r3, #0
- 80001f0:	603b      	str	r3, [r7, #0]
+ 8000202:	2300      	movs	r3, #0
+ 8000204:	603b      	str	r3, [r7, #0]
 
 	if (HSEStatus == (uint32_t) 0x01) {
- 80001f2:	683b      	ldr	r3, [r7, #0]
- 80001f4:	2b01      	cmp	r3, #1
- 80001f6:	d12e      	bne.n	8000256 <rcc_clock_init+0xfa>
+ 8000206:	683b      	ldr	r3, [r7, #0]
+ 8000208:	2b01      	cmp	r3, #1
+ 800020a:	d12e      	bne.n	800026a <rcc_clock_init+0xfa>
 		/* Enable Prefetch Buffer */
 		*FLASH_ACR |= FLASH_ACR_PRFTBE;
- 80001f8:	4b1d      	ldr	r3, [pc, #116]	; (8000270 <rcc_clock_init+0x114>)
- 80001fa:	681b      	ldr	r3, [r3, #0]
- 80001fc:	4a1c      	ldr	r2, [pc, #112]	; (8000270 <rcc_clock_init+0x114>)
- 80001fe:	f043 0310 	orr.w	r3, r3, #16
- 8000202:	6013      	str	r3, [r2, #0]
+ 800020c:	4b1d      	ldr	r3, [pc, #116]	; (8000284 <rcc_clock_init+0x114>)
+ 800020e:	681b      	ldr	r3, [r3, #0]
+ 8000210:	4a1c      	ldr	r2, [pc, #112]	; (8000284 <rcc_clock_init+0x114>)
+ 8000212:	f043 0310 	orr.w	r3, r3, #16
+ 8000216:	6013      	str	r3, [r2, #0]
 
 		/* Flash 0 wait state */
 		*FLASH_ACR &= (uint32_t) ((uint32_t) ~FLASH_ACR_LATENCY);
- 8000204:	4b1a      	ldr	r3, [pc, #104]	; (8000270 <rcc_clock_init+0x114>)
- 8000206:	681b      	ldr	r3, [r3, #0]
- 8000208:	4a19      	ldr	r2, [pc, #100]	; (8000270 <rcc_clock_init+0x114>)
- 800020a:	f023 0303 	bic.w	r3, r3, #3
- 800020e:	6013      	str	r3, [r2, #0]
+ 8000218:	4b1a      	ldr	r3, [pc, #104]	; (8000284 <rcc_clock_init+0x114>)
+ 800021a:	681b      	ldr	r3, [r3, #0]
+ 800021c:	4a19      	ldr	r2, [pc, #100]	; (8000284 <rcc_clock_init+0x114>)
+ 800021e:	f023 0303 	bic.w	r3, r3, #3
+ 8000222:	6013      	str	r3, [r2, #0]
 
 		*FLASH_ACR |= (uint32_t) FLASH_ACR_LATENCY_0;
- 8000210:	4b17      	ldr	r3, [pc, #92]	; (8000270 <rcc_clock_init+0x114>)
- 8000212:	4a17      	ldr	r2, [pc, #92]	; (8000270 <rcc_clock_init+0x114>)
- 8000214:	681b      	ldr	r3, [r3, #0]
- 8000216:	6013      	str	r3, [r2, #0]
+ 8000224:	4b17      	ldr	r3, [pc, #92]	; (8000284 <rcc_clock_init+0x114>)
+ 8000226:	4a17      	ldr	r2, [pc, #92]	; (8000284 <rcc_clock_init+0x114>)
+ 8000228:	681b      	ldr	r3, [r3, #0]
+ 800022a:	6013      	str	r3, [r2, #0]
 
 		/* HCLK = SYSCLK */
 		*RCC_CFGR |= (uint32_t) RCC_CFGR_HPRE_DIV1;
- 8000218:	4b12      	ldr	r3, [pc, #72]	; (8000264 <rcc_clock_init+0x108>)
- 800021a:	4a12      	ldr	r2, [pc, #72]	; (8000264 <rcc_clock_init+0x108>)
- 800021c:	681b      	ldr	r3, [r3, #0]
- 800021e:	6013      	str	r3, [r2, #0]
+ 800022c:	4b12      	ldr	r3, [pc, #72]	; (8000278 <rcc_clock_init+0x108>)
+ 800022e:	4a12      	ldr	r2, [pc, #72]	; (8000278 <rcc_clock_init+0x108>)
+ 8000230:	681b      	ldr	r3, [r3, #0]
+ 8000232:	6013      	str	r3, [r2, #0]
 
 		/* PCLK2 = HCLK */
 		*RCC_CFGR |= (uint32_t) RCC_CFGR_PPRE2_DIV1;
- 8000220:	4b10      	ldr	r3, [pc, #64]	; (8000264 <rcc_clock_init+0x108>)
- 8000222:	4a10      	ldr	r2, [pc, #64]	; (8000264 <rcc_clock_init+0x108>)
- 8000224:	681b      	ldr	r3, [r3, #0]
- 8000226:	6013      	str	r3, [r2, #0]
+ 8000234:	4b10      	ldr	r3, [pc, #64]	; (8000278 <rcc_clock_init+0x108>)
+ 8000236:	4a10      	ldr	r2, [pc, #64]	; (8000278 <rcc_clock_init+0x108>)
+ 8000238:	681b      	ldr	r3, [r3, #0]
+ 800023a:	6013      	str	r3, [r2, #0]
 
 		/* PCLK1 = HCLK */
 		*RCC_CFGR |= (uint32_t) RCC_CFGR_PPRE1_DIV1;
- 8000228:	4b0e      	ldr	r3, [pc, #56]	; (8000264 <rcc_clock_init+0x108>)
- 800022a:	4a0e      	ldr	r2, [pc, #56]	; (8000264 <rcc_clock_init+0x108>)
- 800022c:	681b      	ldr	r3, [r3, #0]
- 800022e:	6013      	str	r3, [r2, #0]
+ 800023c:	4b0e      	ldr	r3, [pc, #56]	; (8000278 <rcc_clock_init+0x108>)
+ 800023e:	4a0e      	ldr	r2, [pc, #56]	; (8000278 <rcc_clock_init+0x108>)
+ 8000240:	681b      	ldr	r3, [r3, #0]
+ 8000242:	6013      	str	r3, [r2, #0]
 
 		/* Select HSE as system clock source */
 		*RCC_CFGR &= (uint32_t) ((uint32_t) ~(RCC_CFGR_SW));
- 8000230:	4b0c      	ldr	r3, [pc, #48]	; (8000264 <rcc_clock_init+0x108>)
- 8000232:	681b      	ldr	r3, [r3, #0]
- 8000234:	4a0b      	ldr	r2, [pc, #44]	; (8000264 <rcc_clock_init+0x108>)
- 8000236:	f023 0303 	bic.w	r3, r3, #3
- 800023a:	6013      	str	r3, [r2, #0]
+ 8000244:	4b0c      	ldr	r3, [pc, #48]	; (8000278 <rcc_clock_init+0x108>)
+ 8000246:	681b      	ldr	r3, [r3, #0]
+ 8000248:	4a0b      	ldr	r2, [pc, #44]	; (8000278 <rcc_clock_init+0x108>)
+ 800024a:	f023 0303 	bic.w	r3, r3, #3
+ 800024e:	6013      	str	r3, [r2, #0]
 		*RCC_CFGR |= (uint32_t) RCC_CFGR_SW_HSE;
- 800023c:	4b09      	ldr	r3, [pc, #36]	; (8000264 <rcc_clock_init+0x108>)
- 800023e:	681b      	ldr	r3, [r3, #0]
- 8000240:	4a08      	ldr	r2, [pc, #32]	; (8000264 <rcc_clock_init+0x108>)
- 8000242:	f043 0301 	orr.w	r3, r3, #1
- 8000246:	6013      	str	r3, [r2, #0]
+ 8000250:	4b09      	ldr	r3, [pc, #36]	; (8000278 <rcc_clock_init+0x108>)
+ 8000252:	681b      	ldr	r3, [r3, #0]
+ 8000254:	4a08      	ldr	r2, [pc, #32]	; (8000278 <rcc_clock_init+0x108>)
+ 8000256:	f043 0301 	orr.w	r3, r3, #1
+ 800025a:	6013      	str	r3, [r2, #0]
 
 		/* Wait till HSE is used as system clock source */
-		// while ((*RCC_CFGR & (uint32_t) RCC_CFGR_SWS) != (uint32_t) 0x04);
-		while ((*RCC_CFGR & (uint32_t) RCC_CFGR_SWS) != RCC_CFGR_SWS_HSE);
- 8000248:	bf00      	nop
- 800024a:	4b06      	ldr	r3, [pc, #24]	; (8000264 <rcc_clock_init+0x108>)
- 800024c:	681b      	ldr	r3, [r3, #0]
- 800024e:	f003 030c 	and.w	r3, r3, #12
- 8000252:	2b04      	cmp	r3, #4
- 8000254:	d1f9      	bne.n	800024a <rcc_clock_init+0xee>
+		while ((*RCC_CFGR & (uint32_t) RCC_CFGR_SWS) != (uint32_t) 0x04);
+ 800025c:	bf00      	nop
+ 800025e:	4b06      	ldr	r3, [pc, #24]	; (8000278 <rcc_clock_init+0x108>)
+ 8000260:	681b      	ldr	r3, [r3, #0]
+ 8000262:	f003 030c 	and.w	r3, r3, #12
+ 8000266:	2b04      	cmp	r3, #4
+ 8000268:	d1f9      	bne.n	800025e <rcc_clock_init+0xee>
+
 	} else {
 		/* If HSE fails to start-up, the application will have wrong clock
 		configuration. User can add here some code to deal with this error */
 	}
 }
- 8000256:	bf00      	nop
- 8000258:	370c      	adds	r7, #12
- 800025a:	46bd      	mov	sp, r7
- 800025c:	bc80      	pop	{r7}
- 800025e:	4770      	bx	lr
- 8000260:	40021000 	.word	0x40021000
- 8000264:	40021004 	.word	0x40021004
- 8000268:	f8ff0000 	.word	0xf8ff0000
- 800026c:	40021008 	.word	0x40021008
- 8000270:	40022000 	.word	0x40022000
+ 800026a:	bf00      	nop
+ 800026c:	370c      	adds	r7, #12
+ 800026e:	46bd      	mov	sp, r7
+ 8000270:	bc80      	pop	{r7}
+ 8000272:	4770      	bx	lr
+ 8000274:	40021000 	.word	0x40021000
+ 8000278:	40021004 	.word	0x40021004
+ 800027c:	f8ff0000 	.word	0xf8ff0000
+ 8000280:	40021008 	.word	0x40021008
+ 8000284:	40022000 	.word	0x40022000

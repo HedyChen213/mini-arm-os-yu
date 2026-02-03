@@ -144,9 +144,9 @@ void rcc_clock_init(void)
 		*RCC_CFGR |= (uint32_t) RCC_CFGR_SW_HSE;
 
 		/* Wait till HSE is used as system clock source */
-		// while ((*RCC_CFGR & (uint32_t) RCC_CFGR_SWS) != (uint32_t) 0x04);
+		while ((*RCC_CFGR & (uint32_t) RCC_CFGR_SWS) != (uint32_t) 0x04);
 		// 在 reg.h 中新增 RCC_CFGR_SWS_HSE 巨集
-		while ((*RCC_CFGR & (uint32_t) RCC_CFGR_SWS) != RCC_CFGR_SWS_HSE);
+		// while ((*RCC_CFGR & (uint32_t) RCC_CFGR_SWS) != RCC_CFGR_SWS_HSE);
 
 	} else {
 		/* If HSE fails to start-up, the application will have wrong clock
